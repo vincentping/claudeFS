@@ -75,11 +75,12 @@ function reportedVersion(ctx) {
 async function main() {
   await runTests([
     [
-      'shim: on an app page, adds a Claude/ token and a claudeAppBindings stub',
+      'shim: on an app page, adds Claude/ and Electron/ tokens and a claudeAppBindings stub',
       async () => {
         const ctx = run(makeBrowser(), SHIM);
         assert.strictEqual(reportedVersion(ctx), '0.383.0');
         assert.ok(ctx.navigator.userAgent.startsWith(CHROME_UA));
+        assert.strictEqual(ctx.navigator.userAgent, `${CHROME_UA} Claude/0.383.0 Electron/37.0.0`);
         assert.strictEqual(typeof ctx.claudeAppBindings.registerBinding, 'function');
         assert.strictEqual(typeof ctx.claudeAppBindings.unregisterBinding, 'function');
         assert.strictEqual(ctx.claudeAppBindings.registerBinding('cmdK', () => {}), undefined);
@@ -94,10 +95,21 @@ async function main() {
       }
     ],
     [
+      'shim: passes the claude.ai shell check that refuses bindings without an Electron user agent',
+      async () => {
+        const ctx = run(makeBrowser(), SHIM);
+        // y8() / HH in the 2026-12-06 build
+        const isElectron = 'claudeAppBindings' in ctx && ctx.navigator.userAgent.includes(' Electron/');
+        const refused = 'claudeAppBindings' in ctx && !isElectron;
+        assert.strictEqual(refused, false);
+      }
+    ],
+    [
       'shim: does not add a second token when run twice',
       async () => {
         const ctx = run(run(makeBrowser(), SHIM), SHIM);
         assert.strictEqual(ctx.navigator.userAgent.match(/Claude\//g).length, 1);
+        assert.strictEqual(ctx.navigator.userAgent.match(/Electron\//g).length, 1);
       }
     ],
     [
@@ -115,6 +127,7 @@ async function main() {
       async () => {
         const ctx = run(makeBrowser({ storage: { 'claudefs.desktopShim': 'off' } }), SHIM);
         assert.strictEqual(reportedVersion(ctx), null);
+        assert.strictEqual(ctx.navigator.userAgent, CHROME_UA);
         assert.strictEqual(ctx.claudeAppBindings, undefined);
       }
     ],

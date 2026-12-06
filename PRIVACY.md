@@ -18,7 +18,7 @@ _Last updated: 2026-11-05_
 
 **Diagnostics:** off by default. If you turn them on (`claudefs.debug`), the extension keeps a small report in the open page — counts, sizes and tool names only, no conversation or file content — that you can print with `claudefsDebug()` and choose to share. It is never sent anywhere and is gone when the page closes.
 
-**Desktop-client mode:** so that the new claude.ai experience offers the local file tools to Claude, the extension makes claude.ai pages run in desktop-client mode: it adds a `Claude/x.y.z` token to the user agent string the page sees and provides a no-op desktop interface. This only affects what scripts inside claude.ai pages see; it does not change network requests and sends no data.
+**Desktop-client mode:** so that the new claude.ai experience offers the local file tools to Claude, the extension makes claude.ai pages run in desktop-client mode: it adds `Claude/x.y.z` and `Electron/x.y.z` tokens to the user agent string the page sees and provides a no-op desktop interface. This only affects what scripts inside claude.ai pages see; it does not change network requests and sends no data.
 
 **Permissions:** the extension requests a single host permission for `claude.ai` (required to run on that site) and no other Chrome permissions.
 
@@ -40,7 +40,7 @@ _Last updated: 2026-11-05_
 
 **诊断信息：** 默认关闭。如果你手动开启（`claudefs.debug`），扩展会在当前打开的页面里记录一份简短的报告——只有次数、大小和工具名，不包含对话或文件内容——你可以用 `claudefsDebug()` 打印出来，自行决定是否分享。它从不发送到任何地方，关闭页面即消失。
 
-**桌面客户端模式：** 为了让新版 claude.ai 把本地文件工具交给 Claude，扩展会让 claude.ai 页面以桌面客户端模式运行：在页面看到的 user agent 里加上 `Claude/x.y.z` 标记，并提供一个空的桌面端接口。这只影响 claude.ai 页面内脚本看到的内容，不改变网络请求，也不发送任何数据。
+**桌面客户端模式：** 为了让新版 claude.ai 把本地文件工具交给 Claude，扩展会让 claude.ai 页面以桌面客户端模式运行：在页面看到的 user agent 里加上 `Claude/x.y.z` 和 `Electron/x.y.z` 标记，并提供一个空的桌面端接口。这只影响 claude.ai 页面内脚本看到的内容，不改变网络请求，也不发送任何数据。
 
 **权限：** 扩展仅申请 `claude.ai` 一个站点权限（在该站点运行所必需），无其它任何 Chrome 权限。
 

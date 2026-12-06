@@ -15,18 +15,20 @@
 // content, or request/response bodies are stored.
 //
 // Signals recorded:
-//   - shim: whether userAgent carries a Claude/ token, whether claudeAppBindings is installed,
+//   - shim: whether userAgent carries a Claude/ token and an Electron/ token, whether claudeAppBindings is installed,
 //           and which registerBinding keys the frontend used (= which desktop-only paths ran)
 //   - experience: whether the app_start bootstrap includes claude_ai_hub_web_delivery
 //                 (= new experience)
 //   - handshake: attempts and outcome of the mcp-server-connected handshake
 //   - mcp: counts of initialize / tools/list / tools/call / unknown methods, plus tool name
 //          and success for each tools/call
-//   - performAction: body size of each PerformAction request and whether claudeFS tool names
-//                    appear in it (if they do, client_tools carried our tools)
+//   - performAction: body size of each PerformAction request. A first message that carries
+//                    the claudeFS tools is several KB; one without them is a few hundred
+//                    bytes. Tool names are not looked for in the body: claude.ai gzips the
+//                    tool declarations, so they are not readable there.
 (function () {
   const TAG = '[claudefs:debug]';
-  const BUILD = 'claudeFS 0.2.0';
+  const BUILD = 'claudeFS 0.3.0';
 
   let enabled = false;
   try {
@@ -106,15 +108,6 @@
   };
 
   // ---- fetch observer: only looks at app_start and PerformAction; never alters requests or responses ----
-  function toolNames() {
-    try {
-      const d = self.ClaudefsCore && self.ClaudefsCore.dispatch;
-      return d ? d.listTools().map((t) => t.name) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
   async function bodyBytes(body) {
     if (body == null) return null;
     if (typeof body === 'string') return new TextEncoder().encode(body);
@@ -127,24 +120,12 @@
   async function inspectPerformAction(url, init) {
     try {
       const bytes = await bodyBytes(init && init.body);
-      const entry = { t: now(), bytes: bytes ? bytes.byteLength : null, bodyType: null, claudefsToolNamesFound: 0 };
+      const entry = { t: now(), bytes: bytes ? bytes.byteLength : null, bodyType: null };
       if (bytes === undefined) entry.bodyType = 'stream-or-other (not inspected)';
       else if (bytes === null) entry.bodyType = 'empty';
-      else {
-        entry.bodyType = 'bytes';
-        // Strings are plain UTF-8 in both protobuf and JSON, so a latin1 decode + substring match is enough
-        const text = new TextDecoder('latin1').decode(bytes);
-        const names = toolNames();
-        entry.claudefsToolNamesFound = names.filter((n) => text.includes(n)).length;
-        entry.claudefsToolNamesTotal = names.length;
-        entry.mentionsClaudeFS = /claudeFS/i.test(text);
-      }
+      else entry.bodyType = 'bytes';
       pushCapped(state.performAction, entry, 30);
-      console.log(
-        TAG,
-        `PerformAction body=${entry.bytes ?? '?'} bytes, claudeFS tool names found: ${entry.claudefsToolNamesFound}` +
-          (entry.claudefsToolNamesTotal ? `/${entry.claudefsToolNamesTotal}` : '')
-      );
+      console.log(TAG, `PerformAction body=${entry.bytes ?? '?'} bytes`);
     } catch (e) {
       error('inspectPerformAction', e);
     }
@@ -204,6 +185,7 @@
       generatedAt: now(),
       page: location.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<uuid>'),
       userAgentHasClaudeToken: /claude(nest|gov)?\/[^ ]+/i.test(ua),
+      userAgentHasElectronToken: ua.includes(' Electron/'),
       hasClaudeAppBindings: !!window.claudeAppBindings,
       shim: state.shim,
       experience: state.experience,

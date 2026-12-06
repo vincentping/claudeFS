@@ -10,6 +10,13 @@
 // xn() (U6 in shared-l-p-m-w-0) requires both:
 //   1. navigator.userAgent matches /claude(nest|gov)?\/([^ ]+)/i
 //   2. window.claudeAppBindings exists
+//
+// Since a claude.ai update seen on 2026-12-06, the shell also refuses to start when
+// claudeAppBindings exists but the user agent has no " Electron/" token (y8() in shared-981:
+//   "claudeAppBindings" in window && !("claudeAppBindings" in globalThis && UA.includes(" Electron/"))
+// ). The page then shows "Couldn't load this page" and never answers the handshake. So the
+// shim appends " Electron/<version>" after the Claude token as well.
+//
 // The result is cached, so this must run before claude.ai's own scripts: keep this file at
 // the top of the MAIN world content_scripts list (only debug.js may come before it, since
 // debug.js doesn't read userAgent), with run_at: document_start.
@@ -32,6 +39,10 @@
   // localStorage.setItem('claudefs.desktopShimVersion', 'x.y.z').
   // xn() itself doesn't check the version; only the upgrade gate does.
   const DEFAULT_VERSION = '0.383.0';
+
+  // claude.ai only checks that the user agent contains " Electron/" (see the header); the
+  // number itself was not seen to matter. 37.0.0 is the value the fix was verified with.
+  const ELECTRON_VERSION = '37.0.0';
 
   function readSetting(key) {
     try {
@@ -68,15 +79,15 @@
 
   const version = readSetting('claudefs.desktopShimVersion') || DEFAULT_VERSION;
 
-  // 1. userAgent: append " Claude/<version>". The real desktop app already has this token,
-  //    so it isn't added twice. This only changes the value seen by JS; the HTTP User-Agent
+  // 1. userAgent: append " Claude/<version> Electron/<version>". The real desktop app already
+  //    has these tokens, so they aren't added twice. This only changes the value seen by JS; the HTTP User-Agent
   //    header is unaffected.
   try {
     const desc = Object.getOwnPropertyDescriptor(Navigator.prototype, 'userAgent');
     const originalGet = desc && desc.get;
     const originalUA = originalGet ? originalGet.call(navigator) : navigator.userAgent;
     if (!/claude(nest|gov)?\/[^ ]+/i.test(originalUA)) {
-      const spoofed = `${originalUA} Claude/${version}`;
+      const spoofed = `${originalUA} Claude/${version} Electron/${ELECTRON_VERSION}`;
       Object.defineProperty(Navigator.prototype, 'userAgent', {
         configurable: true,
         enumerable: desc ? desc.enumerable : true,
@@ -84,8 +95,8 @@
           return spoofed;
         }
       });
-      log('userAgent patched with', `Claude/${version}`);
-      if (dbg) dbg.shim({ userAgentPatched: true, version });
+      log('userAgent patched with', `Claude/${version} Electron/${ELECTRON_VERSION}`);
+      if (dbg) dbg.shim({ userAgentPatched: true, version, electronVersion: ELECTRON_VERSION });
     } else {
       log('userAgent already carries a Claude token, left untouched');
       if (dbg) dbg.shim({ userAgentPatched: 'already-present' });
