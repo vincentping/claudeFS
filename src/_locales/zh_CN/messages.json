@@ -90,5 +90,29 @@
   "popupConnectHint": {
     "message": "请到 claude.ai 页面右下角点击\"连接文件夹\"",
     "description": "工具栏 popup：引导用户去 claude.ai 页面上的连接面板"
+  },
+  "usageLink": {
+    "message": "使用说明",
+    "description": "工具栏弹窗：指向 README 使用说明的链接"
+  },
+  "updateTitle": {
+    "message": "已更新到 $1",
+    "description": "工具栏弹窗：更新提示第一行；$1 为新版本号"
+  },
+  "updateSummary": {
+    "message": "开启 claudeFS 后 claude.ai 页面恢复正常加载，文件工具恢复可用。",
+    "description": "工具栏弹窗：本版本改动的一句话说明。每次发版都要重写。"
+  },
+  "updateLink": {
+    "message": "更新内容",
+    "description": "工具栏弹窗：指向 README 更新历史的链接"
+  },
+  "contextLostNotice": {
+    "message": "claudeFS 已更新或被停用，请刷新页面以继续使用。",
+    "description": "连接面板文字：扩展更新、重新加载或停用后，在已打开的 claude.ai 标签页里显示"
+  },
+  "btnRefreshPage": {
+    "message": "刷新页面",
+    "description": "按钮：刷新当前页面"
   }
 }

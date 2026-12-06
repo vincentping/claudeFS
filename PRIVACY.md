@@ -14,7 +14,7 @@ _Last updated: 2026-11-05_
 - File content that Claude reads via the tools becomes part of your claude.ai conversation — exactly as if you had pasted or uploaded it there yourself. It is subject to Anthropic's own privacy policy, which this project does not control.
 - Every write operation (write / edit / move / delete, etc.) requires your explicit approval in a diff confirmation dialog before anything touches your disk.
 
-**Local storage:** the only thing the extension persists is a reference (handle) to the folder you selected, stored in your browser's local IndexedDB so you don't have to re-pick the folder every time. It never leaves your machine. Removing the extension or clearing site data deletes it. A few optional troubleshooting switches (`claudefs.debug`, `claudefs.desktopShim`, `claudefs.desktopShimVersion`) are read from claude.ai's local storage; the extension never sets them, they exist only if you set them yourself in the browser console.
+**Local storage:** the extension persists two things, both in your browser's local IndexedDB. One is a reference (handle) to the folder you selected, so you don't have to re-pick the folder every time. The other is a short note written after the extension updates to a new version (the old and new version numbers), so the toolbar icon can show a dot until you open the popup; opening the popup deletes it. Neither leaves your machine. Removing the extension or clearing site data deletes them. A few optional troubleshooting switches (`claudefs.debug`, `claudefs.desktopShim`, `claudefs.desktopShimVersion`) are read from claude.ai's local storage; the extension never sets them, they exist only if you set them yourself in the browser console.
 
 **Diagnostics:** off by default. If you turn them on (`claudefs.debug`), the extension keeps a small report in the open page — counts, sizes and tool names only, no conversation or file content — that you can print with `claudefsDebug()` and choose to share. It is never sent anywhere and is gone when the page closes.
 
@@ -36,7 +36,7 @@ _Last updated: 2026-11-05_
 - Claude 通过工具读到的文件内容会进入你的 claude.ai 对话——等同于你手动粘贴或上传给它，适用 Anthropic 自己的隐私政策（不受本项目控制）。
 - 所有写操作（写入/编辑/移动/删除等）都必须经你在 diff 确认框中明确批准后才会落盘。
 
-**本地存储：** 扩展唯一持久化的数据是你所选文件夹的引用（handle），存在浏览器本地 IndexedDB 中，用途是免去每次重新选择文件夹。它不会离开你的电脑；卸载扩展或清除站点数据即删除。另有几个可选的排查开关（`claudefs.debug`、`claudefs.desktopShim`、`claudefs.desktopShimVersion`）会从 claude.ai 的本地存储中读取；扩展自己从不设置它们，只有你在浏览器控制台里手动设置后才会存在。
+**本地存储：** 扩展持久化两样数据，都存在浏览器本地 IndexedDB 中。一是你所选文件夹的引用（handle），用途是免去每次重新选择文件夹。二是扩展更新到新版本后写下的一条简短记录（新旧版本号），用来让工具栏图标显示一个圆点，直到你点开弹窗；点开弹窗即删除。两者都不会离开你的电脑；卸载扩展或清除站点数据即删除。另有几个可选的排查开关（`claudefs.debug`、`claudefs.desktopShim`、`claudefs.desktopShimVersion`）会从 claude.ai 的本地存储中读取；扩展自己从不设置它们，只有你在浏览器控制台里手动设置后才会存在。
 
 **诊断信息：** 默认关闭。如果你手动开启（`claudefs.debug`），扩展会在当前打开的页面里记录一份简短的报告——只有次数、大小和工具名，不包含对话或文件内容——你可以用 `claudefsDebug()` 打印出来，自行决定是否分享。它从不发送到任何地方，关闭页面即消失。
 

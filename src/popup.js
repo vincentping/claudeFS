@@ -5,4 +5,36 @@
   document.getElementById('popupName').textContent = chrome.i18n.getMessage('extName');
   document.getElementById('popupDescription').textContent = chrome.i18n.getMessage('extDescription');
   document.getElementById('popupHint').textContent = chrome.i18n.getMessage('popupConnectHint');
+
+  // README section anchors differ between the English and the Chinese part.
+  const README_URL = 'https://github.com/vincentping/claudeFS';
+  const zh = /^zh\b/i.test(chrome.i18n.getUILanguage());
+  const readmeSection = (en, cn) => `${README_URL}#${zh ? encodeURIComponent(cn) : en}`;
+
+  const usageLink = document.getElementById('usageLink');
+  usageLink.textContent = chrome.i18n.getMessage('usageLink');
+  usageLink.href = readmeSection('use', '使用');
+
+  // After an update to a new version (see update-notice.js): show what changed once, then
+  // clear the notice and the toolbar badge. The summary text is written per release in
+  // _locales (updateSummary); the link goes to the README history.
+  (async function showUpdateNotice() {
+    const notice = self.ClaudefsUpdateNotice;
+    try {
+      const pending = await notice.getPending();
+      const current = chrome.runtime.getManifest().version;
+      if (pending && pending.to === current) {
+        document.getElementById('updateTitle').textContent = chrome.i18n.getMessage('updateTitle', [current]);
+        document.getElementById('updateSummary').textContent = chrome.i18n.getMessage('updateSummary');
+        const link = document.getElementById('updateLink');
+        link.textContent = chrome.i18n.getMessage('updateLink');
+        link.href = readmeSection('history', '更新历史');
+        document.getElementById('updateNotice').hidden = false;
+      }
+      if (pending) await notice.clearPending();
+      await notice.clearBadge();
+    } catch (err) {
+      console.log('[claudefs:popup] update notice failed:', String(err));
+    }
+  })();
 })();

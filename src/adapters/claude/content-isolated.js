@@ -81,8 +81,46 @@
     render(latestConnectionState);
   });
 
+  // Extension context lost: after the extension is updated, reloaded or turned off, this
+  // content script stays in the open tab but is cut off from the extension (chrome.runtime.id
+  // becomes undefined and chrome.* calls throw "Extension context invalidated"). The MAIN
+  // world patches stay in the page too, so claudeFS just stops working until the page is
+  // refreshed. Store updates are silent, so say so in the panel and offer a refresh button.
+  // The new version is not re-injected into the tab: the old MAIN world patches can't be
+  // removed, and two copies side by side would conflict.
+  // The texts are read now because chrome.i18n is unusable once the context is gone.
+  const CONTEXT_LOST_TEXT = chrome.i18n.getMessage('contextLostNotice');
+  const REFRESH_TEXT = chrome.i18n.getMessage('btnRefreshPage');
+  const CONTEXT_CHECK_MS = 2000;
+  let contextLost = false;
+
+  function extensionAlive() {
+    try {
+      return !!chrome.runtime.id;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showContextLost() {
+    contextLost = true;
+    panel.innerHTML = '';
+    const statusLine = document.createElement('div');
+    statusLine.textContent = CONTEXT_LOST_TEXT;
+    panel.appendChild(statusLine);
+    panel.appendChild(makeButton(REFRESH_TEXT, () => location.reload()));
+  }
+
+  const contextTimer = setInterval(() => {
+    if (extensionAlive()) return;
+    clearInterval(contextTimer);
+    showContextLost();
+  }, CONTEXT_CHECK_MS);
+
   function render(state) {
     latestConnectionState = state;
+    // chrome.i18n below would throw; the refresh notice stays until the page reloads.
+    if (contextLost) return;
     panel.innerHTML = '';
 
     const statusLine = document.createElement('div');

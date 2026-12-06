@@ -21,16 +21,38 @@
   p {
     margin: 0 0 8px;
   }
-  p:last-child {
-    margin-bottom: 0;
+  #popupHint {
     color: #bbb;
+  }
+  a {
+    color: #e8a48c;
+  }
+  #updateNotice {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-left: 3px solid #d97757;
+    background: #2a2a2a;
+    border-radius: 4px;
+  }
+  #updateNotice[hidden] {
+    display: none;
+  }
+  #updateNotice p {
+    margin: 0 0 4px;
   }
 </style>
 </head>
 <body>
+  <div id="updateNotice" hidden>
+    <p id="updateTitle"></p>
+    <p id="updateSummary"></p>
+    <a id="updateLink" target="_blank" rel="noopener"></a>
+  </div>
   <h1 id="popupName"></h1>
   <p id="popupDescription"></p>
   <p id="popupHint"></p>
+  <a id="usageLink" target="_blank" rel="noopener"></a>
+  <script src="update-notice.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -90,5 +90,29 @@
   "popupConnectHint": {
     "message": "Go to the claude.ai page and click \"Connect folder\" in the bottom-right corner.",
     "description": "Toolbar popup: guidance text pointing the user to the connection panel on claude.ai"
+  },
+  "usageLink": {
+    "message": "How to use",
+    "description": "Toolbar popup: link to the usage section of the README"
+  },
+  "updateTitle": {
+    "message": "Updated to $1",
+    "description": "Toolbar popup: first line of the update notice; $1 is the new version"
+  },
+  "updateSummary": {
+    "message": "claude.ai pages load again with claudeFS on, and the file tools work again.",
+    "description": "Toolbar popup: one-line summary of what changed in this version. Rewrite for every release."
+  },
+  "updateLink": {
+    "message": "What's new",
+    "description": "Toolbar popup: link to the README history section"
+  },
+  "contextLostNotice": {
+    "message": "claudeFS was updated or turned off. Refresh this page to keep using it.",
+    "description": "Connection panel text shown in an open claude.ai tab after the extension was updated, reloaded or disabled"
+  },
+  "btnRefreshPage": {
+    "message": "Refresh page",
+    "description": "Button: reload the current page"
   }
 }
